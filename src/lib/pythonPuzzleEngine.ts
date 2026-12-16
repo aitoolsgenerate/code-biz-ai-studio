@@ -308,7 +308,11 @@ export function executePythonLevel(level: PythonLevel, sourceCode: string): Exec
     pushSnapshot(
       line,
       'collect',
-      item.kind === 'wood' ? 'Collected timber bundle (+1 wood).' : 'Collected crystal gem!'
+      item.kind === 'wood'
+        ? 'Collected timber bundle (+1 wood).'
+        : item.kind === 'coin'
+          ? 'Collected golden coin!'
+          : 'Collected crystal gem!'
     );
   };
 

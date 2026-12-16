@@ -1,126 +1,160 @@
 import { useEffect, useState } from 'react';
-import { CodingForKidsPlay } from './components/play/CodingForKidsPlay';
+import { BONUS_CHALLENGES, CodingForKidsPlay } from './components/play/CodingForKidsPlay';
+import { AboutPage } from './components/public/AboutPage';
+import { CodingLevelsPage } from './components/public/CodingLevelsPage';
 import { HomePage } from './components/public/HomePage';
+import { ProgressCertificatePage } from './components/public/ProgressCertificatePage';
 import { PublicFooter } from './components/public/PublicFooter';
 import { PublicHeader } from './components/public/PublicHeader';
-import { PublicSubPages } from './components/public/PublicSubPages';
-import { WorkspaceShell } from './components/workspace/WorkspaceShell';
-import {
-  BillingCycle,
-  CurrencyCode,
-  PublicPageId,
-  UserSession,
-  WorkspaceSectionId,
-} from './types/platform';
+import { PYTHON_LEVELS } from './data/pythonLevels';
+import { NavPageId, PlayerProgress } from './types/platform';
 
-const SESSION_STORAGE_KEY = 'codebiz_stage1_session';
+const PROGRESS_STORAGE_KEY = 'coding_for_kids_progress_v1';
+
+const DEFAULT_PROGRESS: PlayerProgress = {
+  completedLevelIds: [],
+  completedChallengeIds: [],
+  unlockAllMode: false,
+  totalRuns: 0,
+  studentName: 'Alex Explorer',
+};
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<'public' | 'workspace'>('public');
-  const [publicPage, setPublicPage] = useState<PublicPageId>('home');
-  const [workspaceSection, setWorkspaceSection] = useState<WorkspaceSectionId>('home');
-  const [currency, setCurrency] = useState<CurrencyCode>('PKR');
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
-  const [session, setSession] = useState<UserSession | null>(() => {
+  const [activePage, setActivePage] = useState<NavPageId>('home');
+  const [selectedLevelIdx, setSelectedLevelIdx] = useState(0);
+  const [progress, setProgress] = useState<PlayerProgress>(() => {
     try {
-      const saved = localStorage.getItem(SESSION_STORAGE_KEY);
-      return saved ? (JSON.parse(saved) as UserSession) : null;
+      const saved = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      return saved ? { ...DEFAULT_PROGRESS, ...(JSON.parse(saved) as Partial<PlayerProgress>) } : DEFAULT_PROGRESS;
     } catch {
-      return null;
+      return DEFAULT_PROGRESS;
     }
   });
 
   useEffect(() => {
+    try {
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    } catch {
+      // ignore storage errors
+    }
+  }, [progress]);
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [publicPage, viewMode, workspaceSection]);
+  }, [activePage]);
 
-  const handleOpenWorkspace = (section: WorkspaceSectionId = 'home') => {
-    setWorkspaceSection(section);
-    setViewMode('workspace');
+  const handlePlayLevel = (idx: number) => {
+    setSelectedLevelIdx(idx);
+    setActivePage('learn-python');
   };
 
-  const handleNavigatePublic = (page: PublicPageId) => {
-    setPublicPage(page);
-    setViewMode('public');
+  const handleLevelSolved = (levelId: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      completedLevelIds: prev.completedLevelIds.includes(levelId)
+        ? prev.completedLevelIds
+        : [...prev.completedLevelIds, levelId],
+    }));
   };
 
-  const handleAuthenticate = (newSession: UserSession) => {
-    setSession(newSession);
-    try {
-      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(newSession));
-    } catch {
-      // ignore storage quota failures
-    }
-    setWorkspaceSection('home');
-    setViewMode('workspace');
+  const handleChallengeSolved = (challengeId: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      completedChallengeIds: prev.completedChallengeIds.includes(challengeId)
+        ? prev.completedChallengeIds
+        : [...prev.completedChallengeIds, challengeId],
+    }));
   };
 
-  const handleSignOut = () => {
-    setSession(null);
-    try {
-      localStorage.removeItem(SESSION_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-    setPublicPage('home');
-    setViewMode('public');
+  const handleCodeRun = () => {
+    setProgress((prev) => ({ ...prev, totalRuns: prev.totalRuns + 1 }));
   };
 
-  if (viewMode === 'workspace') {
-    return (
-      <WorkspaceShell
-        activeSection={workspaceSection}
-        session={session}
-        currency={currency}
-        billingCycle={billingCycle}
-        onSelectSection={setWorkspaceSection}
-        onCurrencyChange={setCurrency}
-        onBillingCycleChange={setBillingCycle}
-        onReturnToWebsite={() => setViewMode('public')}
-        onSignOut={handleSignOut}
-      />
-    );
-  }
+  const handleToggleUnlockAll = () => {
+    setProgress((prev) => ({ ...prev, unlockAllMode: !prev.unlockAllMode }));
+  };
+
+  const handleRestartProgress = () => {
+    setProgress((prev) => ({
+      ...DEFAULT_PROGRESS,
+      studentName: prev.studentName,
+    }));
+    setSelectedLevelIdx(0);
+  };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#060B18] text-slate-100">
+    <div className="flex min-h-screen flex-col bg-[#081024] text-slate-100">
       <PublicHeader
-        activePage={publicPage}
-        session={session}
-        onNavigate={handleNavigatePublic}
-        onOpenWorkspace={() => handleOpenWorkspace('home')}
+        activePage={activePage}
+        onNavigate={setActivePage}
+        onStartPlaying={() => {
+          const nextIdx = PYTHON_LEVELS.findIndex(
+            (l) => !progress.completedLevelIds.includes(l.id)
+          );
+          handlePlayLevel(nextIdx === -1 ? 0 : nextIdx);
+        }}
       />
 
       <main className="flex-1">
-        {publicPage === 'home' ? (
+        {activePage === 'home' && (
           <HomePage
-            currency={currency}
-            billingCycle={billingCycle}
-            onCurrencyChange={setCurrency}
-            onBillingCycleChange={setBillingCycle}
-            onNavigatePublic={handleNavigatePublic}
-            onOpenWorkspace={handleOpenWorkspace}
+            completedLevelIds={progress.completedLevelIds}
+            unlockAllMode={progress.unlockAllMode}
+            onPlayLevel={handlePlayLevel}
+            onNavigate={setActivePage}
           />
-        ) : publicPage === 'play' ? (
-          <CodingForKidsPlay onOpenFullWorkspace={() => handleOpenWorkspace('learn-python')} />
-        ) : (
-          <PublicSubPages
-            page={publicPage}
-            currency={currency}
-            billingCycle={billingCycle}
-            onCurrencyChange={setCurrency}
-            onBillingCycleChange={setBillingCycle}
-            onNavigatePublic={handleNavigatePublic}
-            onOpenWorkspace={handleOpenWorkspace}
-            onAuthenticate={handleAuthenticate}
+        )}
+
+        {activePage === 'learn-python' && (
+          <CodingForKidsPlay
+            levels={PYTHON_LEVELS}
+            initialLevelIndex={selectedLevelIdx}
+            completedIds={progress.completedLevelIds}
+            unlockAllMode={progress.unlockAllMode}
+            onToggleUnlockAll={handleToggleUnlockAll}
+            onLevelSolved={handleLevelSolved}
+            onCodeRun={handleCodeRun}
+            onRestartGame={handleRestartProgress}
+            onOpenCertificate={() => setActivePage('my-progress')}
           />
+        )}
+
+        {activePage === 'coding-levels' && (
+          <CodingLevelsPage
+            completedLevelIds={progress.completedLevelIds}
+            unlockAllMode={progress.unlockAllMode}
+            onToggleUnlockAll={handleToggleUnlockAll}
+            onPlayLevel={handlePlayLevel}
+          />
+        )}
+
+        {activePage === 'challenges' && (
+          <CodingForKidsPlay
+            levels={BONUS_CHALLENGES}
+            initialLevelIndex={0}
+            completedIds={progress.completedChallengeIds}
+            unlockAllMode={true}
+            isChallengeMode={true}
+            onLevelSolved={handleChallengeSolved}
+            onCodeRun={handleCodeRun}
+          />
+        )}
+
+        {activePage === 'my-progress' && (
+          <ProgressCertificatePage
+            progress={progress}
+            onUpdateName={(studentName) => setProgress((prev) => ({ ...prev, studentName }))}
+            onPlayLevel={handlePlayLevel}
+            onRestartProgress={handleRestartProgress}
+          />
+        )}
+
+        {activePage === 'about' && (
+          <AboutPage onStartPlaying={() => handlePlayLevel(0)} />
         )}
       </main>
 
-      <PublicFooter
-        onNavigate={handleNavigatePublic}
-        onOpenWorkspace={() => handleOpenWorkspace('home')}
-      />
+      <PublicFooter onNavigate={setActivePage} />
     </div>
   );
 }

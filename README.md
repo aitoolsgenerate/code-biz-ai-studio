@@ -1,61 +1,31 @@
-# CodeBiz AI Studio
+# Coding for Kids — Learn Python Through Fun Interactive Games!
 
-**Tagline:** Learn Python, Build AI Tools, Grow Your Business.
+**Coding for Kids** is an interactive browser-based Python learning platform where children and beginners learn real Python programming by guiding a friendly explorer robot through colorful 2D puzzle worlds.
 
-CodeBiz AI Studio is an online software platform combining a browser-based Python learning environment, a template-first business marketing content and promotional image studio, social publishing workflows, and a teacher-student SaaS management system.
+## 7 Progressive Python Levels
 
-## Core Design Principles
+1. **Level 1 – Starting Out:** Learn `import player` and basic movement commands (`player.move_forward()`).
+2. **Level 2 – Movement with Functions:** Define reusable Python `def` functions and steer with `turn_left()` and `turn_right()`.
+3. **Level 3 – Collecting Items:** Pick up coins and crystal gems with `player.collect()`.
+4. **Level 4 – Pushing Objects:** Solve sequencing puzzles by pushing boxes onto pads with `player.push()`.
+5. **Level 5 – Printing on Screen:** Use variables and `print()` to unlock laser security doors.
+6. **Level 6 – Building Objects:** Collect timber and build bridges over rivers using `player.build()`.
+7. **Level 7 – Apply What You've Learned:** Combine all skills to complete the final mission and unlock a personalized Certificate of Completion.
 
-- **Zero Paid API Key Requirement to Start:** Python execution runs in-browser via Pyodide (Stage 2), business copy generation includes a built-in template engine (Stage 4), and promotional graphic creation uses a client-side template designer (Stage 5). External AI APIs and Meta Graph API credentials remain strictly optional.
-- **No Video Generation:** Focuses strictly on Python code education, written marketing copy, and static promotional images (1:1, 4:5, 16:9, 9:16).
-- **Pakistan & International SaaS Billing Ready:** Pricing and invoicing structures support both PKR and USD.
+## Main Features
 
-## Project Structure
+- **3-Zone Game IDE (`Learn Python`):** Left sidebar with level locking/unlocking and progress percentage, center 2D animated game grid with mission objectives and hints, and right syntax-highlighted Python code editor with line numbers and output console.
+- **Zero Setup & Zero Paid API Keys:** Runs completely in the browser with saved local progress.
+- **Navigation:** Home, Learn Python, Coding Levels, Challenges, My Progress, and About.
 
-```
-├── index.html                  # App metadata, SEO tags, and font imports
-├── metadata.json               # AI Studio applet identity
-├── package.json                # React 19 + Vite + Tailwind CSS v4 dependencies
-├── backend/
-│   ├── requirements.txt        # FastAPI service dependencies
-│   └── app/main.py             # FastAPI modular API starter
-└── src/
-    ├── index.css               # Global Tailwind v4 configuration & palette tokens
-    ├── types/platform.ts       # Shared TypeScript domain contracts
-    ├── data/platformCatalog.ts # Course tracks, pricing tiers, 13-module registry
-    ├── components/
-    │   ├── public/             # Public website (Home, About, Features, Courses, Pricing, Contact, Auth)
-    │   └── workspace/          # Connected SaaS dashboard shell with 13 navigation modules
-    └── App.tsx                 # Root router connecting Public Website & SaaS Workspace
-```
+## Development
 
-## Local Development
-
-### Frontend (React + Vite)
 ```bash
 npm install
 npm run dev
 ```
-The frontend runs on `http://localhost:3000`.
 
-### Optional Backend (Python + FastAPI)
+Build for GitHub Pages:
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+npm run build
 ```
-
-## 10-Stage Build Roadmap
-
-1. **Stage 1 (Completed):** Project architecture, public website, and connected 13-module SaaS workspace shell.
-2. **Stage 2:** Browser-sandboxed Python Studio & online code editor (Pyodide).
-3. **Stage 3:** Python learning curriculum, quizzes, certificates, and Teacher/Student dashboards.
-4. **Stage 4:** AI Business Studio (10-field intake + template engine + optional external AI).
-5. **Stage 5:** Promotional Image Designer (1:1, 4:5, 16:9, 9:16 PNG/JPG export).
-6. **Stage 6:** Social Media Manager (optional Meta OAuth & Graph API).
-7. **Stage 7:** Authentication & persistent database integration.
-8. **Stage 8:** Subscription billing & Owner Admin Control Panel.
-9. **Stage 9:** GitHub Actions & deployment workflows.
-10. **Stage 10:** End-to-end testing & production polish.

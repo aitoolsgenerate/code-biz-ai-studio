@@ -2,7 +2,7 @@ export type Direction = 'N' | 'E' | 'S' | 'W';
 
 export type TileKind = 'wall' | 'floor' | 'water' | 'pad' | 'gate' | 'star';
 
-export type ItemKind = 'gem' | 'wood';
+export type ItemKind = 'gem' | 'wood' | 'coin';
 
 export interface GridCoord {
   row: number;
@@ -19,9 +19,11 @@ export interface LevelItem {
 export interface PythonLevel {
   id: string;
   number: number;
+  chapter: string;
   title: string;
   subtitle: string;
   concept: string;
+  objectives: string[];
   rows: number;
   cols: number;
   grid: TileKind[][];
@@ -82,6 +84,10 @@ const makeGrid = (rows: number, cols: number, layout: string[]): {
           rowTiles.push('floor');
           items.push({ id: `gem_${++itemIdx}`, kind: 'gem', row: r, col: c });
           break;
+        case 'O':
+          rowTiles.push('floor');
+          items.push({ id: `coin_${++itemIdx}`, kind: 'coin', row: r, col: c });
+          break;
         case 'T':
           rowTiles.push('floor');
           items.push({ id: `wood_${++itemIdx}`, kind: 'wood', row: r, col: c });
@@ -112,27 +118,33 @@ export const PYTHON_LEVELS: PythonLevel[] = [
     return {
       id: 'intro-level1',
       number: 1,
+      chapter: 'Chapter 1 · Basics',
       title: 'Starting Out',
-      subtitle: 'Write your first Python commands to guide the explorer to the star.',
-      concept: 'Modules & Sequential Execution',
+      subtitle: 'Write your first Python commands to guide the explorer to the golden exit star.',
+      concept: 'Python Environment & Sequential Commands',
+      objectives: [
+        'Import the player module',
+        'Move forward 4 steps along the stone path',
+        'Reach the golden exit door',
+      ],
       rows: 5,
       cols: 7,
       ...parsed,
       requiredItemsCount: 0,
       instructions: [
-        'Import the player module at the top of your script.',
-        'Call player.move_forward() to step one tile forward, or pass a step count like player.move_forward(4).',
-        'Reach the glowing star tile to complete the level.',
+        'Every game script starts with import player so Python knows how to move your explorer.',
+        'Use player.move_forward() to walk 1 tile, or player.move_forward(4) to walk 4 tiles.',
+        'Click Run Code to watch your explorer follow your instructions step by step!',
       ],
       commands: [
-        { code: 'import player', description: 'Loads movement commands for your explorer' },
-        { code: 'player.move_forward()', description: 'Moves 1 tile in the direction you face' },
-        { code: 'player.move_forward(4)', description: 'Moves 4 tiles forward in sequence' },
+        { code: 'import player', description: 'Connects your code to the explorer robot' },
+        { code: 'player.move_forward()', description: 'Moves 1 tile straight ahead' },
+        { code: 'player.move_forward(4)', description: 'Moves 4 tiles straight ahead' },
       ],
-      hint: 'Count the tiles between your explorer and the star: there are 4 steps straight ahead.',
+      hint: 'Count the empty path tiles in front of your robot: 4 steps East reaches the exit star!',
       starterCode: `import player
 
-# Move 4 steps forward to reach the star
+# Move 4 steps forward to reach the exit!
 player.move_forward()
 `,
       solutionCode: `import player
@@ -145,20 +157,6 @@ player.move_forward(4)
   (() => {
     const parsed = makeGrid(6, 7, [
       '#######',
-      '#..###*',
-      '#.##.##',
-      '#.##.##',
-      '#E..###',
-      '#######',
-    ]);
-    // Ensure row 1 col 3,4,5,6 open: let's write exact layout carefully
-    const exact = makeGrid(6, 7, [
-      '#######',
-      '#.. ..#', // wait - fix!
-    ]);
-    void exact;
-    const fixed = makeGrid(6, 7, [
-      '#######',
       '#.#..*#',
       '#.#.###',
       '#.#.###',
@@ -168,34 +166,46 @@ player.move_forward(4)
     return {
       id: 'intro-level2',
       number: 2,
+      chapter: 'Chapter 1 · Functions',
       title: 'Movement with Functions',
-      subtitle: 'Turn left and right to navigate corners and reach the exit star.',
-      concept: 'Directional Functions & Rotation',
+      subtitle: 'Create reusable Python functions and turn left or right around corners.',
+      concept: 'Defining Functions (def) & Turning',
+      objectives: [
+        'Define or call reusable movement functions',
+        'Turn left and right to navigate corners',
+        'Reach the golden exit door',
+      ],
       rows: 6,
       cols: 7,
-      ...fixed,
+      ...parsed,
       requiredItemsCount: 0,
       instructions: [
-        'Use player.move_forward(steps) to walk along straight paths.',
-        'Use player.turn_left() and player.turn_right() to rotate 90 degrees.',
-        'Combine turns and forward steps to navigate the L-shaped corridor.',
+        'Functions let you group commands under one name using def my_function():.',
+        'Use player.turn_left() and player.turn_right() to steer around corners.',
+        'Call your function or combine turns and steps to reach the exit star.',
       ],
       commands: [
-        { code: 'player.move_forward(2)', description: 'Walks forward 2 tiles' },
-        { code: 'player.turn_left()', description: 'Rotates 90 degrees counter-clockwise' },
-        { code: 'player.turn_right()', description: 'Rotates 90 degrees clockwise' },
+        { code: 'def step_and_turn():', description: 'Defines a reusable Python function' },
+        { code: 'player.turn_left()', description: 'Turns 90 degrees counter-clockwise' },
+        { code: 'player.turn_right()', description: 'Turns 90 degrees clockwise' },
       ],
-      hint: 'Walk 2 steps East, turn left to face North, walk 3 steps, turn right, then walk 2 steps to the star.',
+      hint: 'Walk 2 steps East, turn_left() to face North, walk 3 steps up, turn_right(), then move_forward(2).',
       starterCode: `import player
 
-player.move_forward(2)
-player.turn_left()
-# Continue up the path and turn right toward the star
+def go_up_path():
+    player.move_forward(2)
+    player.turn_left()
+
+go_up_path()
+# Finish the climb and turn right to the exit!
 `,
       solutionCode: `import player
 
-player.move_forward(2)
-player.turn_left()
+def go_up_path():
+    player.move_forward(2)
+    player.turn_left()
+
+go_up_path()
 player.move_forward(3)
 player.turn_right()
 player.move_forward(2)
@@ -207,37 +217,43 @@ player.move_forward(2)
     const parsed = makeGrid(6, 7, [
       '#######',
       '#.....#',
-      '#G..G.#',
+      '#O..G.#',
       '#.#...#',
-      '#N..G*#',
+      '#N..O*#',
       '#######',
     ]);
     return {
       id: 'intro-level3',
       number: 3,
-      title: 'Collecting items',
-      subtitle: 'Gather every crystal gem on the map before stepping onto the star.',
-      concept: 'Object Interaction with Methods',
+      chapter: 'Chapter 2 · Logic',
+      title: 'Collecting Items',
+      subtitle: 'Pick up every coin and crystal gem before stepping through the exit.',
+      concept: 'Item Collection & Path Planning',
+      objectives: [
+        'Collect all 3 coins & gems on the map',
+        'Navigate around forest hedges',
+        'Reach the exit door after collecting everything',
+      ],
       rows: 6,
       cols: 7,
       ...parsed,
       requiredItemsCount: 3,
       instructions: [
-        'Move onto each crystal gem tile and call player.collect().',
-        'All 3 gems must be collected before the star completes the mission.',
-        'You can also use a Python for loop if you spot repeating steps.',
+        'Move onto each coin or gem tile and call player.collect() to pick it up.',
+        'You must collect all 3 items before the exit star completes the mission.',
+        'Watch the Items counter at the top of the game stage as you test!',
       ],
       commands: [
-        { code: 'player.collect()', description: 'Picks up an item on your tile or directly ahead' },
+        { code: 'player.collect()', description: 'Picks up a coin, gem, or timber item' },
         { code: 'player.move_forward(3)', description: 'Walks 3 steps forward' },
         { code: 'player.turn_right()', description: 'Rotates right 90 degrees' },
       ],
-      hint: 'Head North 2 steps to the first gem, turn right and walk 3 steps to the second, turn right and walk 2 steps to the third, then turn left and step onto the star.',
+      hint: 'Go North 2 steps and collect(), turn right and move 3 to the gem and collect(), turn right and move 2 to the coin and collect(), then turn left and step onto the exit!',
       starterCode: `import player
 
 player.move_forward(2)
 player.collect()
-# Turn right and collect the remaining 2 gems
+# Turn right and collect the remaining items!
 `,
       solutionCode: `import player
 
@@ -266,29 +282,35 @@ player.move_forward()
     return {
       id: 'intro-level4',
       number: 4,
-      title: 'Pushing objects',
-      subtitle: 'Clear the heavy crate onto the pressure pad so you can turn down to the star.',
-      concept: 'State-Changing Actions & Spatial Logic',
+      chapter: 'Chapter 2 · Puzzles',
+      title: 'Pushing Objects',
+      subtitle: 'Push the wooden crate onto the glowing target pad to clear your path.',
+      concept: 'Sequencing & Spatial Problem Solving',
+      objectives: [
+        'Walk up to the blocking wooden box',
+        'Push the box onto the glowing purple pad',
+        'Turn South into the cleared path to exit',
+      ],
       rows: 5,
       cols: 7,
       ...parsed,
       requiredItemsCount: 0,
       requireAllCratesOnPads: true,
       instructions: [
-        'Walk right up to the wooden crate blocking the junction.',
-        'Call player.push() while facing the crate to slide it onto the glowing pressure pad.',
-        'Step into the cleared junction, turn right, and reach the star.',
+        'A heavy wooden box blocks the corridor junction.',
+        'Stand directly facing the box and call player.push() to slide it 1 tile forward.',
+        'Once the box sits on the glowing pad, step onto the junction and turn right toward the exit.',
       ],
       commands: [
-        { code: 'player.push()', description: 'Pushes a crate 1 tile forward if space is open' },
+        { code: 'player.push()', description: 'Pushes a box 1 tile forward' },
         { code: 'player.move_forward()', description: 'Steps onto the cleared tile' },
-        { code: 'player.turn_right()', description: 'Faces South toward the exit star' },
+        { code: 'player.turn_right()', description: 'Turns South toward the exit' },
       ],
-      hint: 'Move forward 1 step to stand in front of the crate, call player.push(), move forward onto the junction, turn right, and move forward 1 step.',
+      hint: 'Move forward 1 step, call player.push(), move forward 1 step onto the junction, turn_right(), and move_forward(1).',
       starterCode: `import player
 
 player.move_forward()
-# Push the crate onto the pad, then turn South to the star
+# Push the box onto the pad, then turn to the exit!
 `,
       solutionCode: `import player
 
@@ -312,34 +334,40 @@ player.move_forward()
     return {
       id: 'intro-level5',
       number: 5,
-      title: 'Printing on screen',
-      subtitle: 'Use Python variables and print() to transmit the unlock code to the laser gate.',
-      concept: 'Strings, Variables & Standard Output',
+      chapter: 'Chapter 3 · Output',
+      title: 'Printing on Screen',
+      subtitle: 'Use Python print() and string variables to unlock the laser security door.',
+      concept: 'Strings, Variables & print() Output',
+      objectives: [
+        'Print the secret password "OPEN" on screen',
+        'Verify the message in the Output Console',
+        'Walk through the unlocked door to exit',
+      ],
       rows: 5,
       cols: 7,
       ...parsed,
       requiredPrintKeyword: 'OPEN',
       requiredItemsCount: 0,
       instructions: [
-        'A security gate blocks the corridor until your script outputs the keyword OPEN.',
-        'Use print("OPEN") or store it in a variable like code = "OPEN" and call print(code).',
-        'After printing the code, walk 4 tiles East to reach the star.',
+        'The laser door stays locked until your Python script prints the secret word OPEN.',
+        'Store text inside quotes like secret = "OPEN", then call print(secret).',
+        'After printing the secret word, walk 4 steps East through the open door!',
       ],
       commands: [
-        { code: 'print("OPEN")', description: 'Prints text to the console and unlocks the gate' },
-        { code: 'code = "OPEN"', description: 'Stores a text string inside a Python variable' },
-        { code: 'player.move_forward(4)', description: 'Walks straight through the unlocked gate' },
+        { code: 'print("OPEN")', description: 'Displays text on screen and unlocks the door' },
+        { code: 'secret = "OPEN"', description: 'Saves text inside a variable' },
+        { code: 'player.move_forward(4)', description: 'Walks straight through the unlocked door' },
       ],
-      hint: 'Call print("OPEN") before calling player.move_forward(4).',
+      hint: 'Call print("OPEN") (or print(secret)) before calling player.move_forward(4).',
       starterCode: `import player
 
-code = "OPEN"
-# Print the variable below to unlock the gate, then move forward 4 tiles
+secret = "OPEN"
+# Print secret on screen to unlock the laser door, then move forward!
 `,
       solutionCode: `import player
 
-code = "OPEN"
-print(code)
+secret = "OPEN"
+print(secret)
 player.move_forward(4)
 `,
     };
@@ -356,29 +384,35 @@ player.move_forward(4)
     return {
       id: 'intro-level6',
       number: 6,
-      title: 'Building objects',
-      subtitle: 'Collect timber and construct a bridge across the river channel.',
-      concept: 'Resource Collection & Construction',
+      chapter: 'Chapter 3 · Construction',
+      title: 'Building Objects',
+      subtitle: 'Collect timber planks and build a sturdy bridge across the river.',
+      concept: 'Resource Gathering & Building Structures',
+      objectives: [
+        'Collect the timber bundle (+1 wood)',
+        'Stand at the river edge and build a bridge',
+        'Cross the bridge to reach the exit',
+      ],
       rows: 5,
       cols: 8,
       ...parsed,
       requiredItemsCount: 1,
       instructions: [
-        'Move onto the timber bundle and call player.collect() to store wood.',
-        'Step up to the river edge so you are facing the water tile directly ahead.',
-        'Call player.build() to place a sturdy bridge across the water, then walk to the star.',
+        'Water blocks your way! Walk onto the timber bundle and call player.collect().',
+        'Step up to the river edge so you are facing the water tile directly in front of you.',
+        'Call player.build() to place a wooden bridge over the water, then walk across!',
       ],
       commands: [
-        { code: 'player.collect()', description: 'Picks up timber needed for building' },
-        { code: 'player.build()', description: 'Uses 1 timber to build a bridge on water ahead' },
-        { code: 'player.move_forward(3)', description: 'Crosses the newly built bridge to the star' },
+        { code: 'player.collect()', description: 'Picks up timber planks for building' },
+        { code: 'player.build()', description: 'Builds a bridge on the water tile ahead' },
+        { code: 'player.move_forward(3)', description: 'Walks across the bridge to the exit' },
       ],
-      hint: 'Move forward 1 step, collect() the timber, move forward 1 step to the river bank, call player.build(), then move_forward(3).',
+      hint: 'Move forward 1, collect(), move forward 1 to face the river, call player.build(), then move_forward(3).',
       starterCode: `import player
 
 player.move_forward()
 player.collect()
-# Walk to the water edge, build a bridge, and cross to the star
+# Walk to the water edge, build a bridge, and cross!
 `,
       solutionCode: `import player
 
@@ -403,9 +437,15 @@ player.move_forward(3)
     return {
       id: 'intro-level7',
       number: 7,
-      title: "Apply what you've learned",
-      subtitle: 'Combine printing, collecting, pushing, and bridge building in one mission.',
-      concept: 'Integrated Problem Solving & Python Loops',
+      chapter: 'Chapter 4 · Final Project',
+      title: "Apply What You've Learned",
+      subtitle: 'Master all skills—printing, collecting, pushing, and building—to earn your certificate!',
+      concept: 'Master Mission & Certificate Project',
+      objectives: [
+        'Print "GO" to unlock the lower laser gate',
+        'Collect timber and push the box onto the pad',
+        'Build a bridge, collect the gem, and finish!',
+      ],
       rows: 6,
       cols: 9,
       ...parsed,
@@ -413,23 +453,21 @@ player.move_forward(3)
       requiredItemsCount: 2,
       requireAllCratesOnPads: true,
       instructions: [
-        'Print "GO" to unlock the lower security gate.',
-        'Walk North to collect the timber, turn East, push the crate onto the pressure pad, then head South to the lower corridor.',
-        'Pass through the unlocked gate, build a bridge over the water, collect the final gem, and step onto the star.',
+        'Use print("GO") to open the security door in the lower hallway.',
+        'Head North to collect timber, turn right, push the box onto the pad, then head South.',
+        'Cross through the open door, build a bridge over the river, grab the final gem, and reach the star to unlock your Certificate!',
       ],
       commands: [
-        { code: 'print("GO")', description: 'Unlocks the security gate with keyword GO' },
-        { code: 'player.collect()', description: 'Collects timber and gems' },
-        { code: 'player.push()', description: 'Pushes crate onto the pad' },
-        { code: 'player.build()', description: 'Builds a bridge across the water tile' },
+        { code: 'print("GO")', description: 'Unlocks the security gate' },
+        { code: 'player.collect()', description: 'Collects timber and crystal gems' },
+        { code: 'player.push()', description: 'Slides the crate onto the pad' },
+        { code: 'player.build()', description: 'Builds a bridge over the river' },
       ],
-      hint: 'Start with print("GO"), go North 2 steps to collect timber, turn right, move 1, push() the crate, move 1, turn right, move 2 South, turn left, move 1 through the gate, build(), move 2 to the gem, collect(), then move 1 to the star.',
+      hint: 'print("GO") -> move_forward(2) -> collect() -> turn_right() -> move_forward() -> push() -> move_forward() -> turn_right() -> move_forward(2) -> turn_left() -> move_forward() -> build() -> move_forward(2) -> collect() -> move_forward().',
       starterCode: `import player
 
-# Step 1: Unlock the gate with print("GO")
+# Final Mission: Combine print, collect, push, and build!
 print("GO")
-
-# Step 2: Collect timber at the top-left, push the crate, and cross the river
 player.move_forward(2)
 player.collect()
 `,
@@ -450,6 +488,105 @@ player.build()
 player.move_forward(2)
 player.collect()
 player.move_forward()
+`,
+    };
+  })(),
+];
+
+export const BONUS_CHALLENGES: PythonLevel[] = [
+  (() => {
+    const parsed = makeGrid(6, 7, [
+      '#######',
+      '#O.O.O#',
+      '#.###.#',
+      '#E...*#',
+      '#######',
+      '#######',
+    ]);
+    return {
+      id: 'challenge-loops',
+      number: 1,
+      chapter: 'Bonus Challenge',
+      title: 'Looping Staircase',
+      subtitle: 'Use a Python for loop to walk and collect coins cleanly in fewer lines.',
+      concept: 'for Loops with range()',
+      objectives: [
+        'Use a for i in range(...) loop',
+        'Reach the star in as few lines as possible',
+      ],
+      rows: 6,
+      cols: 7,
+      ...parsed,
+      requiredItemsCount: 0,
+      instructions: [
+        'Try solving the straight sprint using a Python for loop: for i in range(4):.',
+        'Remember to indent commands inside the loop with 4 spaces (press Tab).',
+      ],
+      commands: [
+        { code: 'for i in range(4):', description: 'Repeats the indented block 4 times' },
+        { code: '    player.move_forward()', description: 'Indented command inside the loop' },
+      ],
+      hint: 'Write for i in range(4): followed by 4 spaces and player.move_forward().',
+      starterCode: `import player
+
+for i in range(4):
+    player.move_forward()
+`,
+      solutionCode: `import player
+
+for i in range(4):
+    player.move_forward()
+`,
+    };
+  })(),
+
+  (() => {
+    const parsed = makeGrid(6, 7, [
+      '#######',
+      '#O...G#',
+      '#.###.#',
+      '#N...*#',
+      '#######',
+      '#######',
+    ]);
+    return {
+      id: 'challenge-treasure-loop',
+      number: 2,
+      chapter: 'Bonus Challenge',
+      title: 'Treasure Perimeter Run',
+      subtitle: 'Combine functions and collection logic to sweep the top corridor and exit.',
+      concept: 'Functions & Multi-Item Collection',
+      objectives: [
+        'Collect the coin and the crystal gem',
+        'Navigate the upper corridor and reach the exit star',
+      ],
+      rows: 6,
+      cols: 7,
+      ...parsed,
+      requiredItemsCount: 2,
+      instructions: [
+        'Head North 2 tiles to pick up the golden coin, turn right, walk 4 tiles to the crystal gem, then turn right and head South to the star!',
+      ],
+      commands: [
+        { code: 'player.collect()', description: 'Collects coins and gems' },
+        { code: 'player.turn_right()', description: 'Turns 90 degrees clockwise' },
+      ],
+      hint: 'Move forward 2 -> collect() -> turn_right() -> move_forward(4) -> collect() -> turn_right() -> move_forward(2).',
+      starterCode: `import player
+
+# Sweep the treasure corridor!
+player.move_forward(2)
+player.collect()
+`,
+      solutionCode: `import player
+
+player.move_forward(2)
+player.collect()
+player.turn_right()
+player.move_forward(4)
+player.collect()
+player.turn_right()
+player.move_forward(2)
 `,
     };
   })(),
