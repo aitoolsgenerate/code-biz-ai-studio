@@ -1,0 +1,6 @@
+{
+  "name": "CodeBiz AI Studio",
+  "description": "Learn Python, Build AI Tools, Grow Your Business. Browser-based Python learning studio, business content & image designer, teacher-student LMS, and SaaS platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
