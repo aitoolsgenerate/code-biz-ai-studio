@@ -18,7 +18,7 @@ import {
 } from '../../types/platform';
 
 interface PublicSubPagesProps {
-  page: Exclude<PublicPageId, 'home'>;
+  page: Exclude<PublicPageId, 'home' | 'play'>;
   currency: CurrencyCode;
   billingCycle: BillingCycle;
   onCurrencyChange: (c: CurrencyCode) => void;

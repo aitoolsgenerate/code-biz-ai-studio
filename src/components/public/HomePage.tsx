@@ -5,7 +5,6 @@ import {
   BUSINESS_STUDIO_VISUAL_URL,
   CORE_CAPABILITIES,
   COURSE_TRACKS,
-  HERO_VISUAL_URL,
   IMAGE_FORMAT_PRESETS,
   PRICING_TIERS,
   PYTHON_TRACK_VISUAL_URL,
@@ -16,6 +15,7 @@ import {
   PublicPageId,
   WorkspaceSectionId,
 } from '../../types/platform';
+import { CodingForKidsPlay } from '../play/CodingForKidsPlay';
 
 interface HomePageProps {
   currency: CurrencyCode;
@@ -36,7 +36,6 @@ export const HomePage: React.FC<HomePageProps> = ({
 }) => {
   const [showcaseMode, setShowcaseMode] = useState<'python' | 'business'>('python');
   const [selectedTrackId, setSelectedTrackId] = useState(COURSE_TRACKS[0].id);
-  const [heroImgFailed, setHeroImgFailed] = useState(false);
   const [showcaseImgFailed, setShowcaseImgFailed] = useState(false);
 
   // Contact form state
@@ -74,80 +73,12 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="bg-[#060B18] text-slate-100">
-      {/* 1. Hero Section */}
-      <section className="mx-auto max-w-[1440px] px-6 pt-12 pb-16 lg:px-10 lg:pt-16 lg:pb-20">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
-          <div className="flex flex-col justify-between lg:col-span-6">
-            <div>
-              <p className="text-sm font-medium text-cyan-300">
-                Learn Python, Build AI Tools, Grow Your Business.
-              </p>
-              <h1
-                className="font-display mt-4 text-balance font-bold tracking-tight text-white"
-                style={{ fontSize: 'clamp(2.25rem, 4vw, 3.5rem)', lineHeight: 1.08 }}
-              >
-                Python learning, business marketing tools, and course commerce in one workspace.
-              </h1>
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300">
-                CodeBiz AI Studio gives students, teachers, freelancers, and business owners a
-                browser-sandboxed Python studio, a template-driven marketing copy and static graphic
-                designer, and a SaaS course platform that starts immediately without paid API keys.
-              </p>
-            </div>
+      {/* 1. Primary Interactive Coding-for-Kids Python Playground */}
+      <CodingForKidsPlay onOpenFullWorkspace={() => onOpenWorkspace('home')} />
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="button"
-                onClick={() => onOpenWorkspace('home')}
-                className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-400 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-              >
-                Launch Workspace
-                <ArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigatePublic('register')}
-                className="rounded-lg border border-slate-700 bg-[#0B1328] px-5 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-slate-500 hover:text-white whitespace-nowrap shrink-0"
-              >
-                Create Free Account
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigatePublic('login')}
-                className="px-2 py-2 text-sm font-medium text-slate-300 underline-offset-4 hover:text-white hover:underline whitespace-nowrap shrink-0"
-              >
-                Sign in
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6">
-            <div className="h-full min-h-[280px] overflow-hidden rounded-xl border border-slate-800 bg-[#0B1328]">
-              {!heroImgFailed ? (
-                <img
-                  src={HERO_VISUAL_URL}
-                  alt="CodeBiz AI Studio workspace displaying Python code alongside clean social campaign designs"
-                  referrerPolicy="no-referrer"
-                  onError={() => setHeroImgFailed(true)}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full min-h-[320px] flex-col items-center justify-center bg-gradient-to-br from-[#0B1328] via-[#101C3B] to-[#060B18] p-8 text-center">
-                  <Code2 className="h-10 w-10 text-cyan-400" />
-                  <p className="mt-4 font-display text-lg font-semibold text-white">
-                    CodeBiz AI Studio Workspace
-                  </p>
-                  <p className="mt-1 text-sm text-slate-400">
-                    Python Runtime · Business Copy Engine · Graphic Designer
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Full-Width 4-Column Structural Strip */}
-        <div className="mt-10 grid grid-cols-1 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-[#0B1328] sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
+      {/* 4-Column Structural Platform Strip */}
+      <section className="mx-auto max-w-[1440px] px-6 pb-16 lg:px-10">
+        <div className="grid grid-cols-1 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-[#0B1328] sm:grid-cols-2 sm:divide-y-0 sm:divide-x lg:grid-cols-4">
           <div className="p-5">
             <p className="font-mono text-xs text-cyan-300 tabular-nums">01 · Browser Sandbox</p>
             <p className="mt-1.5 font-display text-sm font-semibold text-white">

@@ -20,7 +20,6 @@ import {
 import {
   BUILD_STAGES,
   BUSINESS_INTAKE_FIELDS,
-  COURSE_TRACKS,
   IMAGE_FORMAT_PRESETS,
   PRICING_TIERS,
   WORKSPACE_NAV_ITEMS,
@@ -31,6 +30,7 @@ import {
   UserSession,
   WorkspaceSectionId,
 } from '../../types/platform';
+import { CodingForKidsPlay } from '../play/CodingForKidsPlay';
 
 interface WorkspaceShellProps {
   activeSection: WorkspaceSectionId;
@@ -301,6 +301,10 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
       );
     }
 
+    if (activeSection === 'learn-python' || activeSection === 'python-studio') {
+      return <CodingForKidsPlay />;
+    }
+
     if (activeSection === 'settings') {
       return (
         <div className="max-w-3xl space-y-6">
@@ -415,28 +419,6 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                     <p className="font-mono font-semibold text-purple-300">{p.ratio}</p>
                     <p className="mt-1 font-medium text-white">{p.useCase}</p>
                     <p className="mt-0.5 font-mono text-slate-400 tabular-nums">{p.dimensions}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {(activeSection === 'python-studio' || activeSection === 'learn-python') && (
-            <div className="mt-6 border-t border-slate-800 pt-5">
-              <p className="text-xs font-semibold text-slate-200">
-                Stage 2–3 Curriculum & Pyodide Runtime Tracks
-              </p>
-              <div className="mt-3 grid gap-4 md:grid-cols-3">
-                {COURSE_TRACKS.map((t) => (
-                  <div
-                    key={t.id}
-                    className="rounded-lg border border-slate-800 bg-[#060B18] p-4 text-xs"
-                  >
-                    <p className="font-medium text-cyan-300">{t.level}</p>
-                    <p className="mt-1 font-display text-sm font-semibold text-white">{t.title}</p>
-                    <p className="mt-2 font-mono text-slate-400 tabular-nums">
-                      {t.lessonsCount} lessons · {t.exercisesCount} exercises
-                    </p>
                   </div>
                 ))}
               </div>

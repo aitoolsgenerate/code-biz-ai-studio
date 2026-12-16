@@ -1,5 +1,6 @@
 export type PublicPageId =
   | 'home'
+  | 'play'
   | 'about'
   | 'features'
   | 'courses'

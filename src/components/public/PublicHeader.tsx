@@ -10,7 +10,7 @@ interface PublicHeaderProps {
 }
 
 const NAV_LINKS: { id: PublicPageId; label: string }[] = [
-  { id: 'features', label: 'Features' },
+  { id: 'play', label: 'Play Python' },
   { id: 'courses', label: 'Courses' },
   { id: 'business-tools', label: 'Business Tools' },
   { id: 'pricing', label: 'Pricing' },

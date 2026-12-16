@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CodingForKidsPlay } from './components/play/CodingForKidsPlay';
 import { HomePage } from './components/public/HomePage';
 import { PublicFooter } from './components/public/PublicFooter';
 import { PublicHeader } from './components/public/PublicHeader';
@@ -100,6 +101,8 @@ export default function App() {
             onNavigatePublic={handleNavigatePublic}
             onOpenWorkspace={handleOpenWorkspace}
           />
+        ) : publicPage === 'play' ? (
+          <CodingForKidsPlay onOpenFullWorkspace={() => handleOpenWorkspace('learn-python')} />
         ) : (
           <PublicSubPages
             page={publicPage}
